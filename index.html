@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Empire City</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #222;
+  font-family: Arial;
+  color: white;
+  text-align: center;
+}
+
+#game {
+  position: relative;
+  width: 100vw;
+  height: 75vh;
+  background: #2e8b57;
+}
+
+/* Roads */
+.road {
+  position: absolute;
+  background: #555;
+}
+
+#road1 {
+  width: 100%;
+  height: 80px;
+  top: 40%;
+}
+
+#road2 {
+  width: 80px;
+  height: 100%;
+  left: 45%;
+}
+
+#player {
+  position: absolute;
+  width: 25px;
+  height: 25px;
+  background: red;
+  border-radius: 50%;
+}
+
+.police {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  background: black;
+}
+
+.target {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background: yellow;
+  border-radius: 50%;
+}
+
+#ui {
+  height: 25vh;
+  background: black;
+  padding: 5px;
+}
+
+button {
+  padding: 8px;
+  margin: 4px;
+  font-size: 14px;
+}
+
+#healthBar {
+  width: 200px;
+  height: 20px;
+  background: red;
+  margin: 5px auto;
+}
+
+#health {
+  height: 100%;
+  width: 100%;
+  background: lime;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Empire City</h2>
+
+<div id="game">
+
+  <div class="road" id="road1"></div>
+  <div class="road" id="road2"></div>
+
+  <div id="player"></div>
+
+</div>
+
+<div id="ui">
+
+Money: $<span id="money">0</span> |
+Wanted: <span id="wanted">0</span>
+
+<div id="healthBar">
+  <div id="health"></div>
+</div>
+
+<br>
+
+<button onclick="move('up')">⬆️</button><br>
+<button onclick="move('left')">⬅️</button>
+<button onclick="move('down')">⬇️</button>
+<button onclick="move('right')">➡️</button>
+
+<br><br>
+
+<button onclick="shoot()">🔫 Shoot</button>
+
+</div>
+
+<script>
+
+let player = document.getElementById("player");
+let healthBar = document.getElementById("health");
+
+let money = 0;
+let wanted = 0;
+let health = 100;
+
+let x = 100;
+let y = 100;
+
+let policeCars = [];
+let targets = [];
+
+function updateUI() {
+  document.getElementById("money").innerText = money;
+  document.getElementById("wanted").innerText = wanted;
+  healthBar.style.width = health + "%";
+}
+
+function move(direction) {
+
+  let speed = 10;
+
+  if (direction === "up") y -= speed;
+  if (direction === "down") y += speed;
+  if (direction === "left") x -= speed;
+  if (direction === "right") x += speed;
+
+  player.style.left = x + "px";
+  player.style.top = y + "px";
+
+  if (Math.random() < 0.05) {
+    wanted++;
+    if (wanted > 5) wanted = 5;
+    spawnPolice();
+    playSiren();
+  }
+
+  updateUI();
+}
+
+function spawnPolice() {
+  let police = document.createElement("div");
+  police.className = "police";
+
+  police.style.left = Math.random() * window.innerWidth + "px";
+  police.style.top = Math.random() * (window.innerHeight * 0.6) + "px";
+
+  document.getElementById("game").appendChild(police);
+  policeCars.push(police);
+}
+
+function policeChase() {
+
+  policeCars.forEach(police => {
+
+    let px = parseInt(police.style.left);
+    let py = parseInt(police.style.top);
+
+    if (px < x) px += 2;
+    if (px > x) px -= 2;
+    if (py < y) py += 2;
+    if (py > y) py -= 2;
+
+    police.style.left = px + "px";
+    police.style.top = py + "px";
+
+    if (Math.abs(px - x) < 20 && Math.abs(py - y) < 20) {
+      health -= 1;
+      if (health <= 0) {
+        alert("GAME OVER 🚔");
+        location.reload();
+      }
+    }
+
+  });
+
+  updateUI();
+}
+
+setInterval(policeChase, 50);
+
+function shoot() {
+
+  playShootSound();
+
+  let target = document.createElement("div");
+  target.className = "target";
+
+  target.style.left = x + 40 + "px";
+  target.style.top = y + 40 + "px";
+
+  document.getElementById("game").appendChild(target);
+
+  targets.push(target);
+
+  setTimeout(() => {
+    target.remove();
+  }, 1000);
+
+  money += 50;
+  updateUI();
+}
+
+function playSiren() {
+  let audio = new (window.AudioContext || window.webkitAudioContext)();
+  let oscillator = audio.createOscillator();
+  oscillator.type = "sawtooth";
+  oscillator.frequency.setValueAtTime(600, audio.currentTime);
+  oscillator.connect(audio.destination);
+  oscillator.start();
+  setTimeout(() => oscillator.stop(), 300);
+}
+
+function playShootSound() {
+  let audio = new (window.AudioContext || window.webkitAudioContext)();
+  let oscillator = audio.createOscillator();
+  oscillator.type = "square";
+  oscillator.frequency.setValueAtTime(200, audio.currentTime);
+  oscillator.connect(audio.destination);
+  oscillator.start();
+  setTimeout(() => oscillator.stop(), 100);
+}
+
+player.style.left = x + "px";
+player.style.top = y + "px";
+
+updateUI();
+
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html>
+<head>
+<title>Empire City</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #222;
+  font-family: Arial;
+  color: white;
+  text-align: center;
+}
+
+#game {
+  position: relative;
+  width: 100vw;
+  height: 75vh;
+  background: #2e8b57;
+}
+
+/* Roads */
+.road {
+  position: absolute;
+  background: #555;
+}
+
+#road1 {
+  width: 100%;
+  height: 80px;
+  top: 40%;
+}
+
+#road2 {
+  width: 80px;
+  height: 100%;
+  left: 45%;
+}
+
+#player {
+  position: absolute;
+  width: 25px;
+  height: 25px;
+  background: red;
+  border-radius: 50%;
+}
+
+.police {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  background: black;
+}
+
+.target {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background: yellow;
+  border-radius: 50%;
+}
+
+#ui {
+  height: 25vh;
+  background: black;
+  padding: 5px;
+}
+
+button {
+  padding: 8px;
+  margin: 4px;
+  font-size: 14px;
+}
+
+#healthBar {
+  width: 200px;
+  height: 20px;
+  background: red;
+  margin: 5px auto;
+}
+
+#health {
+  height: 100%;
+  width: 100%;
+  background: lime;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Empire City</h2>
+
+<div id="game">
+
+  <div class="road" id="road1"></div>
+  <div class="road" id="road2"></div>
+
+  <div id="player"></div>
+
+</div>
+
+<div id="ui">
+
+Money: $<span id="money">0</span> |
+Wanted: <span id="wanted">0</span>
+
+<div id="healthBar">
+  <div id="health"></div>
+</div>
+
+<br>
+
+<button onclick="move('up')">⬆️</button><br>
+<button onclick="move('left')">⬅️</button>
+<button onclick="move('down')">⬇️</button>
+<button onclick="move('right')">➡️</button>
+
+<br><br>
+
+<button onclick="shoot()">🔫 Shoot</button>
+
+</div>
+
+<script>
+
+let player = document.getElementById("player");
+let healthBar = document.getElementById("health");
+
+let money = 0;
+let wanted = 0;
+let health = 100;
+
+let x = 100;
+let y = 100;
+
+let policeCars = [];
+let targets = [];
+
+function updateUI() {
+  document.getElementById("money").innerText = money;
+  document.getElementById("wanted").innerText = wanted;
+  healthBar.style.width = health + "%";
+}
+
+function move(direction) {
+
+  let speed = 10;
+
+  if (direction === "up") y -= speed;
+  if (direction === "down") y += speed;
+  if (direction === "left") x -= speed;
+  if (direction === "right") x += speed;
+
+  player.style.left = x + "px";
+  player.style.top = y + "px";
+
+  if (Math.random() < 0.05) {
+    wanted++;
+    if (wanted > 5) wanted = 5;
+    spawnPolice();
+    playSiren();
+  }
+
+  updateUI();
+}
+
+function spawnPolice() {
+  let police = document.createElement("div");
+  police.className = "police";
+
+  police.style.left = Math.random() * window.innerWidth + "px";
+  police.style.top = Math.random() * (window.innerHeight * 0.6) + "px";
+
+  document.getElementById("game").appendChild(police);
+  policeCars.push(police);
+}
+
+function policeChase() {
+
+  policeCars.forEach(police => {
+
+    let px = parseInt(police.style.left);
+    let py = parseInt(police.style.top);
+
+    if (px < x) px += 2;
+    if (px > x) px -= 2;
+    if (py < y) py += 2;
+    if (py > y) py -= 2;
+
+    police.style.left = px + "px";
+    police.style.top = py + "px";
+
+    if (Math.abs(px - x) < 20 && Math.abs(py - y) < 20) {
+      health -= 1;
+      if (health <= 0) {
+        alert("GAME OVER 🚔");
+        location.reload();
+      }
+    }
+
+  });
+
+  updateUI();
+}
+
+setInterval(policeChase, 50);
+
+function shoot() {
+
+  playShootSound();
+
+  let target = document.createElement("div");
+  target.className = "target";
+
+  target.style.left = x + 40 + "px";
+  target.style.top = y + 40 + "px";
+
+  document.getElementById("game").appendChild(target);
+
+  targets.push(target);
+
+  setTimeout(() => {
+    target.remove();
+  }, 1000);
+
+  money += 50;
+  updateUI();
+}
+
+function playSiren() {
+  let audio = new (window.AudioContext || window.webkitAudioContext)();
+  let oscillator = audio.createOscillator();
+  oscillator.type = "sawtooth";
+  oscillator.frequency.setValueAtTime(600, audio.currentTime);
+  oscillator.connect(audio.destination);
+  oscillator.start();
+  setTimeout(() => oscillator.stop(), 300);
+}
+
+function playShootSound() {
+  let audio = new (window.AudioContext || window.webkitAudioContext)();
+  let oscillator = audio.createOscillator();
+  oscillator.type = "square";
+  oscillator.frequency.setValueAtTime(200, audio.currentTime);
+  oscillator.connect(audio.destination);
+  oscillator.start();
+  setTimeout(() => oscillator.stop(), 100);
+}
+
+player.style.left = x + "px";
+player.style.top = y + "px";
+
+updateUI();
+
+</script>
+
+</body>
+</html>
